@@ -1,0 +1,6 @@
+pandas>=2.2,<4
+openpyxl>=3.1.5
+pdfplumber==0.11.9
+plotly>=6,<7
+streamlit>=1.56,<2
+Jinja2>=3.1
