@@ -1,6 +1,5 @@
 # PetroDados — Produção de petróleo e gás natural no Brasil
 
-**Computação II · Arthur Ueoka**
 
 O projeto reúne dados dos boletins mensais da ANP para analisar a distribuição da produção entre estados, operadoras e poços. A escolha de uma fonte comum facilita a comparação de unidades e a conferência dos resultados com os totais nacionais. O mapa usa o IBGE apenas para delimitar as unidades da federação.
 
