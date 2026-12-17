@@ -35,7 +35,47 @@ def extrair(data):
         (abs(delta) > tolerancias(texto, len(estados)).to_numpy()).any()
         or estados.Campos_produtores.sum() != df.iloc[-1].Campos_produtores
     ):
-        raise ValueError("Totais estaduais incompatíveis.")
+        grade = next(
+            (t for t in paginas[10]["tabelas"]
+             if t.isin(["Rio de Janeiro"]).any().any()),
+            None
+        )
+
+        if grade is None or estados.Estado.duplicated().any():
+            raise ValueError("Tabela estadual inválida.")
+
+        registros = []
+
+        for row in grade.values:
+            itens = [
+                str(x).strip() for x in row
+                if pd.notna(x) and str(x).strip()
+            ]
+
+            if not itens or itens[0] == "Estado":
+                continue
+
+            if itens[:2] == ["Total", "Total"]:
+                itens = itens[1:]
+
+            registros.append(tuple(itens))
+
+        if registros != linhas or len(estados) < 2:
+            raise ValueError("Inconsistência na extração estadual.")
+
+        colunas = [*METRICAS, "Campos_produtores"]
+
+        controle = pd.DataFrame({
+            "Indicador": colunas,
+            "Brasil": [df.iloc[-1][c] for c in colunas],
+            "Soma estadual": [estados[c].sum() for c in colunas]
+        })
+
+        controle["Diferença"] = (
+            controle["Brasil"] - controle["Soma estadual"]
+        ).round(5)
+
+        abas["Controle_UF"] = controle
     abas["Estados"] = estados
     return abas
 
