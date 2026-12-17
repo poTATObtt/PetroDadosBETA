@@ -338,7 +338,22 @@ if not ferramenta:
 if pagina == PAGINAS[0]:
     cards(totais)
     a, b, c = st.columns(3)
-    a.metric("Campos produtores", int(estados.Campos_produtores.sum()))
+     campos_brasil = int(estados.Campos_produtores.sum())
+
+    if "Controle_UF" in abas:
+        controle = abas["Controle_UF"].set_index("Indicador")
+
+        campos_brasil = int(
+            controle.loc["Campos_produtores", "Brasil"]
+        )
+
+        with st.expander("Divergências nos dados publicados pela ANP"):
+            st.caption(
+                "A soma estadual difere do total nacional publicado."
+            )
+            st.dataframe(controle)
+
+    a.metric("Campos produtores", campos_brasil)
     b.metric("Operadoras por nome", len(ops))
     c.metric(
         "Petrobras · participação no petróleo",
