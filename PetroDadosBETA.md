@@ -53,37 +53,6 @@ As setas tracejadas indicam dependências de uso. O diagrama inclui os módulos 
 classDiagram
     direction TB
 
-    class App {
-        <<module>>
-        +carregar_interface()
-    }
-
-    class Base {
-        <<module>>
-        +extrair(data)
-        +mensal(data)
-        +comparar(atual, antigo)
-        +planilha(abas)
-    }
-
-    class ColetorANP {
-        +str portal
-        +periodo(data)
-        +localizar(html, data)
-        +obter(data, pasta)
-    }
-
-    class Links {
-        +list urls
-        +__init__()
-        +handle_starttag(tag, attrs)
-    }
-
-    class HTMLParser {
-        <<library>>
-        +feed(data)
-    }
-
     class LeitorDados {
         +Path caminho
         +__init__(caminho)
@@ -104,17 +73,34 @@ classDiagram
         +tratar_producao_estados()
     }
 
+    class ColetorANP {
+        +str portal
+        +periodo(data)$
+        +localizar(html, data)
+        +obter(data, pasta)
+    }
+
+    class Links {
+        +list urls
+        +__init__()
+        +handle_starttag(tag, attrs)
+    }
+
+    class HTMLParser {
+        +feed(data)
+    }
+
     class Operadora {
-        +extrair(texto) DataFrame
+        +extrair(texto)$
     }
 
     class Poco {
-        +extrair(paginas) DataFrame
+        +extrair(paginas)$
     }
 
     class Analise {
-        +ranking(df, coluna)
-        +comparar(anterior, atual, chave, coluna)
+        +ranking(df, coluna)$
+        +comparar(anterior, atual, chave, coluna)$
     }
 
     class ConversorUnidades {
@@ -131,33 +117,44 @@ classDiagram
         +acumulado(anos)
     }
 
-    App ..> Base : consulta dados
-    App ..> ConversorUnidades : realiza conversoes
-    App ..> CurvaDeclinio : simula declinio
-    App ..> ColetorANP : consulta boletins
+    class Base {
+        <<module>>
+        +extrair(data)
+        +mensal(data)
+        +comparar(atual, antigo)
+        +planilha(abas)
+    }
 
-    Base ..> ColetorANP : solicita arquivos
-    Base ..> LeitorDados : realiza leitura
-    Base ..> TratamentoDados : trata dados
-    Base ..> Analise : compara periodos
-    Base ..> Operadora : via processar
-    Base ..> Poco : via processar
+    class PetroANP {
+        <<module>>
+        +processar(paginas, data)
+        +executar(data, anterior, pasta, saida)
+    }
 
-    ColetorANP ..> Links : identifica links
+    class App {
+        <<module>>
+        +painel(df)
+        +cards(serie)
+        +download(df, nome)
+    }
+
     HTMLParser <|-- Links
+    ColetorANP ..> Links : utiliza
 
-    style App fill:#14532d,color:#ffffff,stroke:#4ade80
-    style Base fill:#14532d,color:#ffffff,stroke:#4ade80
-    style ColetorANP fill:#064e3b,color:#ffffff
-    style LeitorDados fill:#064e3b,color:#ffffff
-    style TratamentoDados fill:#064e3b,color:#ffffff
-    style Operadora fill:#064e3b,color:#ffffff
-    style Poco fill:#064e3b,color:#ffffff
-    style Analise fill:#064e3b,color:#ffffff
-    style ConversorUnidades fill:#064e3b,color:#ffffff
-    style CurvaDeclinio fill:#064e3b,color:#ffffff
-    style Links fill:#064e3b,color:#ffffff
-    style HTMLParser fill:#374151,color:#ffffff
+    Base ..> ColetorANP : coleta
+    Base ..> LeitorDados : leitura
+    Base ..> TratamentoDados : tratamento
+    Base ..> PetroANP : processamento
+    Base ..> Analise : compara
+
+    PetroANP ..> Operadora : extrai
+    PetroANP ..> Poco : extrai
+    PetroANP ..> Analise : analisa
+
+    App ..> Base : consulta
+    App ..> PetroANP : executa
+    App ..> ConversorUnidades : converte
+    App ..> CurvaDeclinio : simula
 ```
 
 A classe `LeitorDados` armazena o caminho do arquivo. A classe `TratamentoDados` mantém uma cópia da tabela para preservar os dados originais. Já `CurvaDeclinio` armazena a vazão inicial e a taxa de cada cenário. As operações que independem de uma instância específica, como comparar duas tabelas, usam métodos estáticos.
