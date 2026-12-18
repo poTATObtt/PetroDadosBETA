@@ -6,7 +6,6 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-
 from petro_anp import ColetorANP, METRICAS, executar
 
 st.set_page_config(page_title="PetroDados | Produção nacional", layout="wide")
@@ -163,7 +162,7 @@ def comparacao(abas, mes, anterior):
         filtro = tabela[chave].str.contains(
             busca.strip(), case=False, regex=False, na=False
         )
-        if chave == "Poco":
+    if chave == "Poco":
             filtro |= tabela.Campo.str.contains(
                 busca.strip(), case=False, regex=False, na=False
             )
