@@ -118,7 +118,7 @@ classDiagram
     }
 
     class Base {
-        <<module>>
+        <<modulo>>
         +extrair(data)
         +mensal(data)
         +comparar(atual, antigo)
@@ -126,13 +126,13 @@ classDiagram
     }
 
     class PetroANP {
-        <<module>>
+        <<modulo>>
         +processar(paginas, data)
         +executar(data, anterior, pasta, saida)
     }
 
     class App {
-        <<module>>
+        <<modulo>>
         +painel(df)
         +cards(serie)
         +download(df, nome)
