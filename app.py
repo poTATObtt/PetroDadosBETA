@@ -338,7 +338,7 @@ if not ferramenta:
 if pagina == PAGINAS[0]:
     cards(totais)
     a, b, c = st.columns(3)
-     campos_brasil = int(estados.Campos_produtores.sum())
+    campos_brasil = int(estados.Campos_produtores.sum())
 
     if "Controle_UF" in abas:
         controle = abas["Controle_UF"].set_index("Indicador")
