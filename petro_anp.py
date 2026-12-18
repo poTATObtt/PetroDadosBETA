@@ -163,7 +163,7 @@ class Poco:
             .any()
         ):
             raise ValueError("Metadados divergentes para o mesmo poço")
-       self.dados = todos.groupby("Poco", as_index=False).first()
+        self.dados = todos.groupby("Poco", as_index=False).first()
 
         return self.dados
 
@@ -202,7 +202,7 @@ def processar(paginas, data):
         raise ValueError(f"Totais divergentes na página 14: {diferenca}")
     for medida in METRICAS:
         operadoras[medida + "_pct"] = 100 * operadoras[medida] / nacional[medida]
-       poco = Poco(paginas)
+    poco = Poco(paginas)
     pocos = poco.extrair()
     print(
         data,
