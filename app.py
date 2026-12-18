@@ -172,8 +172,7 @@ def comparacao(abas, mes, anterior):
         st.stop()
 
     grafico = tabela.head(limite)[[chave, medida]].rename(
-        columns={medida: periodo(mes)}
-    )
+        columns={medida: periodo(mes)})
     colunas = [periodo(mes)]
     if anterior:
         sigla = ["oleo", "gas", "total"][i]
