@@ -52,61 +52,112 @@ As setas tracejadas indicam dependências de uso. O diagrama inclui os módulos 
 ```mermaid
 classDiagram
     direction TB
-    class Painel {
+
+    class App {
         <<module>>
+        +carregar_interface()
     }
+
     class Base {
         <<module>>
-        mensal(data)
-        extrair(data)
-        comparar(atual, antigo)
+        +extrair(data)
+        +mensal(data)
+        +comparar(atual, antigo)
+        +planilha(abas)
     }
-    class LeitorDados {
-        caminho
-        ler()
-        ler_pdf()
-    }
-    class TratamentoDados {
-        dados
-        remover_vazios()
-        definir_cabecalho()
-        converter_numeros(colunas)
-        tratar_producao_estados()
-    }
+
     class ColetorANP {
-        localizar(html, data)
-        obter(data, pasta)
+        +str portal
+        +periodo(data)
+        +localizar(html, data)
+        +obter(data, pasta)
     }
+
+    class Links {
+        +list urls
+        +__init__()
+        +handle_starttag(tag, attrs)
+    }
+
+    class HTMLParser {
+        <<library>>
+        +feed(data)
+    }
+
+    class LeitorDados {
+        +Path caminho
+        +__init__(caminho)
+        +ler()
+        +ler_pdf()
+        +ler_csv()
+        +ler_excel()
+        +ler_json()
+        +ler_txt()
+    }
+
+    class TratamentoDados {
+        +DataFrame dados
+        +__init__(dados)
+        +remover_vazios()
+        +definir_cabecalho(linha)
+        +converter_numeros(colunas)
+        +tratar_producao_estados()
+    }
+
     class Operadora {
-        extrair(texto)
+        +extrair(texto) DataFrame
     }
+
     class Poco {
-        extrair(paginas)
+        +extrair(paginas) DataFrame
     }
+
     class Analise {
-        ranking(df, coluna)
-        comparar(anterior, atual, chave, coluna)
+        +ranking(df, coluna)
+        +comparar(anterior, atual, chave, coluna)
     }
-    class CurvaDeclinio {
-        inicial
-        taxa
-        vazao(anos)
-        acumulado(anos)
-    }
+
     class ConversorUnidades {
-        metros(barris)
-        barris(metros)
-        rgo(gas_mil, oleo)
+        +float M3_BBL
+        +metros(barris)
+        +barris(metros)
+        +rgo(gas_mil, oleo)
     }
-    Painel ..> Base
-    Painel ..> CurvaDeclinio
-    Painel ..> ConversorUnidades
-    Base ..> LeitorDados
-    Base ..> TratamentoDados
-    Base ..> ColetorANP
-    Base ..> Analise
+
+    class CurvaDeclinio {
+        +float inicial
+        +float taxa
+        +vazao(anos)
+        +acumulado(anos)
+    }
+
+    App ..> Base : consulta dados
+    App ..> ConversorUnidades : realiza conversoes
+    App ..> CurvaDeclinio : simula declinio
+    App ..> ColetorANP : consulta boletins
+
+    Base ..> ColetorANP : solicita arquivos
+    Base ..> LeitorDados : realiza leitura
+    Base ..> TratamentoDados : trata dados
+    Base ..> Analise : compara periodos
     Base ..> Operadora : via processar
     Base ..> Poco : via processar
+
+    ColetorANP ..> Links : identifica links
+    HTMLParser <|-- Links
+
+    style App fill:#14532d,color:#ffffff,stroke:#4ade80
+    style Base fill:#14532d,color:#ffffff,stroke:#4ade80
+    style ColetorANP fill:#064e3b,color:#ffffff
+    style LeitorDados fill:#064e3b,color:#ffffff
+    style TratamentoDados fill:#064e3b,color:#ffffff
+    style Operadora fill:#064e3b,color:#ffffff
+    style Poco fill:#064e3b,color:#ffffff
+    style Analise fill:#064e3b,color:#ffffff
+    style ConversorUnidades fill:#064e3b,color:#ffffff
+    style CurvaDeclinio fill:#064e3b,color:#ffffff
+    style Links fill:#064e3b,color:#ffffff
+    style HTMLParser fill:#374151,color:#ffffff
 ```
 
 A classe `LeitorDados` armazena o caminho do arquivo. A classe `TratamentoDados` mantém uma cópia da tabela para preservar os dados originais. Já `CurvaDeclinio` armazena a vazão inicial e a taxa de cada cenário. As operações que independem de uma instância específica, como comparar duas tabelas, usam métodos estáticos.
