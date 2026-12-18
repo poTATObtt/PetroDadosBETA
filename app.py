@@ -162,7 +162,7 @@ def comparacao(abas, mes, anterior):
         filtro = tabela[chave].str.contains(
             busca.strip(), case=False, regex=False, na=False
         )
-    if chave == "Poco":
+        if chave == "Poco":
             filtro |= tabela.Campo.str.contains(
                 busca.strip(), case=False, regex=False, na=False
             )
@@ -172,7 +172,8 @@ def comparacao(abas, mes, anterior):
         st.stop()
 
     grafico = tabela.head(limite)[[chave, medida]].rename(
-        columns={medida: periodo(mes)})
+        columns={medida: periodo(mes)}
+    )
     colunas = [periodo(mes)]
     if anterior:
         sigla = ["oleo", "gas", "total"][i]
