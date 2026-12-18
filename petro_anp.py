@@ -101,22 +101,33 @@ class ColetorANP:
 
 
 class Operadora:
-    @staticmethod
-    def extrair(texto):
+
+    def __init__(self, texto):
+        self.texto = texto
+        self.dados = None
+
+    def extrair(self):
+        texto = self.texto
         """Lê os dois blocos da página, preservando nomes repetidos."""
         padrao = r"\uf164\s*([^\uf164\n]+?)\s+" + r"\s+".join([NUM] * 3)
         linhas = re.findall(padrao, texto)
         if not linhas or len(linhas) != texto.count("\uf164"):
             raise ValueError("Operadoras incompletas. Confira o layout da página 14.")
-        return pd.DataFrame(
-            [[nome.strip(), *map(numero, valores)] for nome, *valores in linhas],
-            columns=["Operadora", *METRICAS],
+        self.dados = pd.DataFrame(
+            [[nome.strip(), *map(numero, valores)]
+             for nome, *valores in linhas],
+            columns=["Operadora", *METRICAS]
         )
 
-
+        return self.dados
 class Poco:
-    @staticmethod
-    def extrair(paginas):
+
+    def __init__(self, paginas):
+        self.paginas = paginas
+        self.dados = None
+
+    def extrair(self):
+        paginas = self.paginas
         """Uma linha por poço e indicador. Ausência em ranking não significa zero."""
         quadros = []
         for pagina, medida, unidade in zip(
@@ -152,8 +163,9 @@ class Poco:
             .any()
         ):
             raise ValueError("Metadados divergentes para o mesmo poço")
-        return todos.groupby("Poco", as_index=False).first()
+       self.dados = todos.groupby("Poco", as_index=False).first()
 
+        return self.dados
 
 class Analise:
     @staticmethod
@@ -182,14 +194,16 @@ def processar(paginas, data):
     if not total:
         raise ValueError("Total nacional não encontrado na página 11")
     nacional = pd.Series(list(map(numero, total.groups())), index=METRICAS)
-    brutas = Operadora.extrair(paginas[13]["texto"])
+    operadora = Operadora(paginas[13]["texto"])
+    brutas = operadora.extrair()
     operadoras = brutas.groupby("Operadora", as_index=False)[METRICAS].sum()
     diferenca = operadoras[METRICAS].sum() - nacional
     if (diferenca.abs() > tolerancias(paginas[10]["texto"], len(brutas))).any():
         raise ValueError(f"Totais divergentes na página 14: {diferenca}")
     for medida in METRICAS:
         operadoras[medida + "_pct"] = 100 * operadoras[medida] / nacional[medida]
-    pocos = Poco.extrair(paginas)
+       poco = Poco(paginas)
+    pocos = poco.extrair()
     print(
         data,
         len(brutas),
